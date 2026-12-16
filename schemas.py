@@ -1,4 +1,4 @@
-from pydantic import BaseModel, HttpUrl, Field, field_validator
+from pydantic import BaseModel, HttpUrl, Field, field_validator, EmailStr, ConfigDict
 from typing import Optional
 from datetime import datetime
 
@@ -48,3 +48,36 @@ class UrlAnalytics(BaseModel):
     short_code :str
     original_url : HttpUrl
     clicks : int
+    
+class UserRegister(BaseModel):
+    name : str = Field(min_length=1, max_length=100)
+    email : EmailStr
+    password : str = Field(min_length=8, max_length=100)
+    
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Name cannot be empty")
+        
+        return value
+    
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value):
+        return str(value).strip().lower()
+    
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    email: EmailStr
+    is_active: int
+    created_at: datetime
+    
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    
